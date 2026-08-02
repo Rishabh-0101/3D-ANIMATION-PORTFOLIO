@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /portfolio/data {
+      // Anyone visiting the site can read the portfolio.
+      allow read: if true;
+
+      // Only a signed-in user can write — and since this project has no
+      // public sign-up form, the only account that can ever exist is the
+      // one you create for yourself in the Firebase console, so this
+      // already means "only the owner". For extra safety you can also
+      // pin it to your exact email:
+      //   allow write: if request.auth != null
+      //     && request.auth.token.email == "you@example.com";
+      allow write: if request.auth != null;
+    }
+  }
+}

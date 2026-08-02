@@ -1,0 +1,146 @@
+/* ============================================================
+   APP SHELL LAYOUT — persistent sidebar + navbar + blurred 3D bg
+   ============================================================ */
+
+:root {
+  --sidebar-w: 240px;
+  --navbar-h: 60px;
+}
+
+/* The 3D canvas sits fixed behind everything and never unmounts —
+   only its "variant" changes per route, so the animation is continuous.
+   It is intentionally blurred + dimmed so foreground content stays legible. */
+.scene-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  filter: blur(6px) saturate(1.05);
+  opacity: 0.62;
+  transform: scale(1.04); /* avoid blur edge artifacts */
+  pointer-events: none;
+}
+
+.scene-bg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(10,14,20,0.2), transparent 60%),
+    linear-gradient(180deg, rgba(10,14,20,0.55) 0%, rgba(10,14,20,0.78) 100%);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--navbar-h) 1fr;
+  grid-template-areas:
+    "sidebar navbar"
+    "sidebar main";
+}
+
+.app-topnav {
+  grid-area: navbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: rgba(10,14,20,0.55);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line-hairline);
+}
+
+.app-sidebar {
+  grid-area: sidebar;
+  border-right: 1px solid var(--line-hairline);
+  background: rgba(10,14,20,0.5);
+  backdrop-filter: blur(16px);
+  padding: 1.1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+}
+
+.app-main {
+  grid-area: main;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.sidebar-group-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0.5rem;
+  padding: 0 0.4rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-family: var(--font-body);
+  transition: background 0.2s, color 0.2s;
+}
+.sidebar-link:hover {
+  background: rgba(79,217,232,0.08);
+  color: var(--text-primary);
+}
+.sidebar-link.active {
+  background: rgba(79,217,232,0.12);
+  color: var(--trace-cyan);
+  box-shadow: inset 2px 0 0 var(--trace-cyan);
+}
+
+.page-fade-in {
+  animation: pageFadeIn 0.45s var(--ease-blueprint);
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile: collapse sidebar into a slide-over */
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "navbar"
+      "main";
+  }
+  .app-sidebar {
+    position: fixed;
+    top: var(--navbar-h);
+    left: 0;
+    bottom: 0;
+    width: 78vw;
+    max-width: 300px;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.3s var(--ease-blueprint);
+    box-shadow: 20px 0 60px -20px rgba(0,0,0,0.6);
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-scrim {
+    position: fixed;
+    inset: var(--navbar-h) 0 0 0;
+    background: rgba(6,9,13,0.55);
+    z-index: 40;
+  }
+}
