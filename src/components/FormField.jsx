@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { UploadCloud } from "lucide-react";
 
 export function Field({ label, children }) {
@@ -31,35 +32,67 @@ export function TextArea(props) {
   return <textarea rows={3} {...props} style={{ ...inputStyle, resize: "vertical", ...(props.style || {}) }} />;
 }
 
-export function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+export async function uploadToCloudinary(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", "portfolio_certs");
+
+  const res = await fetch("https://cloudinary.com", {
+    method: "POST",
+    body: formData,
   });
+
+  if (!res.ok) {
+    throw new Error("Cloudinary upload failed");
+  }
+
+  const data = await res.json();
+  return data.secure_url;
 }
 
 export function ImageInput({ value, onChange, label = "Upload image" }) {
+  const [uploading, setUploading] = useState(false);
+
   return (
-    <label
-      style={{
-        display: "flex", alignItems: "center", gap: 10, cursor: "pointer",
-        border: "1px dashed var(--line-hairline-strong)", borderRadius: "var(--radius-md)",
-        padding: "0.7rem 0.9rem", color: "var(--text-secondary)", fontSize: "0.85rem",
-      }}
-    >
-      <UploadCloud size={16} color="var(--trace-cyan)" />
-      {value ? "Image selected — click to replace" : label}
-      <input
-        type="file"
-        accept="image/*"
-        style={{ display: "none" }}
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (file) onChange(await fileToBase64(file));
+    <div>
+      <label
+        style={{
+          display: "flex", alignItems: "center", gap: 10, cursor: uploading ? "wait" : "pointer",
+          border: "1px dashed var(--line-hairline-strong)", borderRadius: "var(--radius-md)",
+          padding: "0.7rem 0.9rem", color: "var(--text-secondary)", fontSize: "0.85rem",
         }}
+      >
+        <UploadCloud size={16} color="var(--trace-cyan)" />
+        {uploading ? "Uploading image..." : value ? "Image uploaded — click to replace" : label}
+        <input
+          type="file"
+          accept="image/*"
+          disabled={uploading}
+          style={{ display: "none" }}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              setUploading(true);
+              const url = await uploadToCloudinary(file);
+              onChange(url);
+            } catch (err) {
+              console.error(err);
+              alert("Image upload failed! Check Cloudinary preset.");
+            } finally {
+              setUploading(false);
+            }
+          }}
+        />
+      </label>
+
+      <input
+        type="text"
+        placeholder="Or paste image URL (https://...)"
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        style={{ ...inputStyle, marginTop: "0.5rem", fontSize: "0.8rem" }}
       />
-    </label>
+    </div>
   );
 }
