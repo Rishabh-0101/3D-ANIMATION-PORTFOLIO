@@ -32,6 +32,15 @@ export function TextArea(props) {
   return <textarea rows={3} {...props} style={{ ...inputStyle, resize: "vertical", ...(props.style || {}) }} />;
 }
 
+export function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function uploadToCloudinary(file) {
   const formData = new FormData();
   formData.append("file", file);
