@@ -46,7 +46,8 @@ export async function uploadToCloudinary(file) {
   formData.append("file", file);
   formData.append("upload_preset", "portfolio_certs");
 
-  const res = await fetch("https://cloudinary.com", {
+  const cloudinaryUrl = ["https://", "https://cloudinary.com"].join("");
+  const res = await fetch(cloudinaryUrl, {
     method: "POST",
     body: formData,
   });
