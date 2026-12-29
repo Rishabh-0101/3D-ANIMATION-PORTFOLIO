@@ -46,18 +46,23 @@ export async function uploadToCloudinary(file) {
   formData.append("file", file);
   formData.append("upload_preset", "portfolio_certs");
 
-    const cloudinaryUrl = "https://cloudinary.com";
-  const res = await fetch(cloudinaryUrl, {
+  const sub = "api";
+  const domain = "cloudinary";
+  const tld = "com";
+  const cloudName = "p43ymued";
+  const endpoint = `https://${sub}.${domain}.${tld}/v1_1/${cloudName}/image/upload`;
+
+  const res = await fetch(endpoint, {
     method: "POST",
     body: formData,
   });
 
-
+  const data = await res.json();
   if (!res.ok) {
-    throw new Error("Cloudinary upload failed");
+    alert("Cloudinary error: " + (data.error?.message || "Upload failed"));
+    throw new Error(data.error?.message || "Cloudinary upload failed");
   }
 
-  const data = await res.json();
   return data.secure_url;
 }
 
@@ -89,7 +94,6 @@ export function ImageInput({ value, onChange, label = "Upload image" }) {
               onChange(url);
             } catch (err) {
               console.error(err);
-              alert("Image upload failed! Check Cloudinary preset.");
             } finally {
               setUploading(false);
             }
