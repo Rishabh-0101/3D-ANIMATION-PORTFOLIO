@@ -25,47 +25,60 @@ export default function GlowPhoto({ src, size = 180, alt = "Profile photo" }) {
       transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
     >
       <motion.div
-        whileHover={{ scale: 1.08 }}
+        whileHover={{ scale: 1.05 }}
         style={{
           width: "100%",
           height: "100%",
           borderRadius: "50%",
           rotateX,
           rotateY,
-          transformStyle: "preserve-3d",
           position: "relative",
           cursor: "pointer",
         }}
         transition={{ type: "spring", stiffness: 220, damping: 16 }}
       >
-        {/* glow halo */}
+        {/* glow halo behind photo */}
         <div
           style={{
             position: "absolute", inset: -14, borderRadius: "50%",
             background: "radial-gradient(circle, rgba(79,217,232,0.55), rgba(79,217,232,0) 70%)",
             filter: "blur(6px)",
             animation: "glowPulse 3.2s ease-in-out infinite",
+            pointerEvents: "none",
           }}
         />
-        {/* glass ring */}
+        {/* outer border ring without blur overlay */}
         <div
           style={{
             position: "absolute", inset: -4, borderRadius: "50%",
             border: "1.5px solid rgba(79,217,232,0.55)",
-            background: "linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0))",
-            backdropFilter: "blur(2px)",
-            boxShadow: "0 0 40px -6px rgba(79,217,232,0.65), 0 20px 45px -15px rgba(0,0,0,0.7), inset 0 0 20px rgba(79,217,232,0.15)",
+            boxShadow: "0 0 40px -6px rgba(79,217,232,0.65), 0 20px 45px -15px rgba(0,0,0,0.7)",
+            pointerEvents: "none",
           }}
         />
+        {/* crisp image container */}
         <div
           style={{
             width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden",
             border: "2px solid rgba(10,14,20,0.6)",
-            background: src ? `url(${src}) center/cover` : "linear-gradient(135deg, var(--bg-elevated), var(--bg-panel-raised))",
+            background: "linear-gradient(135deg, var(--bg-elevated), var(--bg-panel-raised))",
+            position: "relative",
           }}
-          role="img"
-          aria-label={alt}
-        />
+        >
+          {src && (
+            <img
+              src={src}
+              alt={alt}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center top",
+                display: "block",
+              }}
+            />
+          )}
+        </div>
       </motion.div>
 
       <style>{`
